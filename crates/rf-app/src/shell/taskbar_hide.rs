@@ -184,8 +184,13 @@ fn start(cx: &mut App) {
     // the next sign-in the taskbar is out of sight before rustyfiles has started, and a taskbar that hides itself reserves no strip,
     // so the dock's bands can be what Explorer itself keeps (`rf_shellguard::tbctl`, `explorer_keeps_bands`): the work areas are then
     // Explorer's own arithmetic and nothing of ours can be taken back.
-    let dir = state_dir.clone();
-    let _ = std::thread::Builder::new().name("taskbar-autohide".into()).spawn(move || rf_win::taskbar_autohide::engage(&dir));
+    // With `shell_taskbar_fully_hidden` the auto-hide is left alone (the taskbar then never slides up at the screen's edge); the
+    // dock's band is then the work area the host sets itself, as before 1.0.7, and if the user's own auto-hide is on it stays on.
+    let fully_hidden = cx.try_global::<Settings>().is_some_and(|s| s.shell_taskbar_fully_hidden);
+    if !fully_hidden {
+        let dir = state_dir.clone();
+        let _ = std::thread::Builder::new().name("taskbar-autohide".into()).spawn(move || rf_win::taskbar_autohide::engage(&dir));
+    }
     let cfg = Config { state_dir, guard_exe: taskbar_hide::guard_next_to_exe(), band_px: band.flatten(), band_known: band.is_some() };
     match TaskbarHider::start_on(cfg, crate::dock::dock_edge(cx)) {
         Ok(hider) => {
