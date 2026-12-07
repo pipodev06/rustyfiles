@@ -562,7 +562,6 @@ impl NotifView {
                     .mr(px(4.))
                     .flex()
                     .items_center()
-                    .gap(px(6.))
                     .rounded(px(8.))
                     .border_2()
                     .border_color(transparent_black())
@@ -572,8 +571,8 @@ impl NotifView {
                     .focus_visible(move |s| s.border_color(ring))
                     .hover(move |s| s.bg(hover))
                     .active(move |s| s.bg(pressed))
-                    .child(Icon::new(if muted { L::Bell } else { L::BellOff }).size(px(14.)))
-                    .child(if muted { t!("Bildirimleri aç") } else { t!("Bildirimleri sessize al") })
+                    // only the bell: crossed out while the notifications are muted
+                    .child(Icon::new(if muted { L::BellOff } else { L::Bell }).size(px(16.)))
                     .on_click(cx.listener(|this, _, _, cx| this.toggle_mute(cx))),
             )
             .when(show_clear, |d| {

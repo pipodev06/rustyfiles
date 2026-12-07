@@ -1688,8 +1688,6 @@ pub const EN: &[(&str, &str)] = &[
     ("Sonraki", "Next"),
     ("Sesi aç", "Unmute"),
     ("Sessize al", "Mute"),
-    ("Bildirimleri sessize al", "Mute notifications"),
-    ("Bildirimleri aç", "Unmute notifications"),
     ("Tam genişlikte çubuk", "Full-width bar"),
     ("Dock, ekranın tüm genişliğini kaplayan tek bir çubuk olarak çizilir. Simgeler ve seçenekler yerinde kalır; kenarlar köşeli olur ve yan adalar orta ada kadar yüksektir.", "The dock is drawn as one bar across the whole width of the screen. Icons and options stay where they are; the corners are square and the side islands are as tall as the middle one."),
     ("Çıkış aygıtları", "Output devices"),
