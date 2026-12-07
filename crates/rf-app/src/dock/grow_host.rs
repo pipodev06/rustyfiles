@@ -122,7 +122,8 @@ pub struct Cfg {
 /// asked here.
 pub fn config(id: PanelId, kind: Kind, cx: &App) -> Option<Cfg> {
     let s = cx.try_global::<Settings>()?;
-    stays_for(id, kind, s.dock_start_grow, s.dock_own_start).map(|stays| Cfg { kind, stays })
+    // (never out of the full-width bar: growing puts the island's glass away, and that glass is a whole stretch of the bar)
+    stays_for(id, kind, s.dock_start_grow && !s.dock_full_width, s.dock_own_start).map(|stays| Cfg { kind, stays })
 }
 
 /// [`config`]'s rule, with the two settings as values (`grow`: "panels grow out of their islands"; `own_start`: our own Start).
