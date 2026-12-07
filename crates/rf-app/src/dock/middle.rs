@@ -35,7 +35,7 @@ use gpui_kit::assets::IconName as L;
 use gpui_kit::component::Icon;
 use gpui_kit::*;
 use rf_win::dock::hover::Slot;
-use rf_win::dock::layout::{ICON_REST, MIDDLE_HEIGHT, radius};
+use rf_win::dock::layout::{ICON_REST, MIDDLE_HEIGHT};
 use rf_win::dock::magnify::{self, Frame, Presence};
 use rf_win::dock::{DockItem, IconSource, PinnedApp, Place, hit, model};
 use rf_win::tasklist::Task;
