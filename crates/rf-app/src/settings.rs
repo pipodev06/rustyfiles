@@ -1337,6 +1337,9 @@ pub struct Settings {
     pub dock_lock_icons: bool,
     /// The islands' corner radius in logical px (0 to 32; issue 463). 24 is the dock's own.
     pub dock_corner_radius: u8,
+    /// The dock is drawn as one bar across the whole width of the screen: the side islands' glass reaches the screen's edge and the
+    /// middle island, the sides are as tall as the middle one and the corners are square. The items stay where they were.
+    pub dock_full_width: bool,
     /// The size of the window previews over the Dock's icons, in percent of the normal (issue 463): 80, 100, 130 or 160.
     pub dock_preview_size: u8,
     /// Apps never shown in the dock: program file names or app names, separated by commas (the same request).
@@ -1742,6 +1745,7 @@ impl Default for Settings {
             dock_lively: false,
             dock_lock_icons: false,
             dock_corner_radius: 24,
+            dock_full_width: false,
             dock_preview_size: 100,
             dock_ignored_apps: String::new(),
             dock_search: DockSearch::Field,
@@ -2200,7 +2204,8 @@ impl Settings {
     }
 
     pub(crate) fn apply_side_effects(&self) {
-        rf_win::dock::layout::set_radius(self.dock_corner_radius as f32);
+        rf_win::dock::layout::set_radius(if self.dock_full_width { 0.0 } else { self.dock_corner_radius as f32 });
+        rf_win::dock::layout::set_full_width(self.dock_full_width);
         rf_win::dock::preview::set_size(self.dock_preview_size.max(1) as f32 / 100.0);
         sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives, &self.index_drives, &self.index_clouds);
         crate::i18n::set(self.language);

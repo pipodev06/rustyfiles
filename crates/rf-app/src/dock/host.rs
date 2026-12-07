@@ -110,6 +110,9 @@ pub struct Prefs {
     pub opaque: bool,
     /// The islands' corner radius (logical px).
     pub radius: u8,
+    /// One bar across the whole width (`Settings::dock_full_width`): it makes the sides tall and the corners square (`side_tall` and
+    /// `radius` above already say so).
+    pub full_width: bool,
 }
 
 impl Prefs {
@@ -123,13 +126,14 @@ impl Prefs {
             all_monitors: s.dock_all_monitors,
             apps_where: s.dock_apps_where,
             pins_left: s.dock_pins_left,
-            side_tall: s.dock_side_tall,
+            side_tall: s.dock_side_tall || s.dock_full_width,
             status: [s.dock_status_order.clone(), s.dock_status_hidden.clone()],
             search: s.dock_search,
             start_main_only: s.dock_start_main_only,
             autohide: s.dock_autohide,
             opaque: s.dock_opaque || s.dock_performance,
-            radius: s.dock_corner_radius,
+            radius: if s.dock_full_width { 0 } else { s.dock_corner_radius },
+            full_width: s.dock_full_width,
         }
     }
 
@@ -168,7 +172,7 @@ pub fn changes(old: &Prefs, new: &Prefs) -> Changes {
         monitors: old.all_monitors != new.all_monitors,
         apps: old.apps_where != new.apps_where || old.pins_left != new.pins_left,
         // (a new corner radius: the islands' windows take new regions and their glass new corners, as when their height changes)
-        side: old.side_tall != new.side_tall || old.radius != new.radius || old.position != new.position,
+        side: old.side_tall != new.side_tall || old.radius != new.radius || old.full_width != new.full_width || old.position != new.position,
         status: old.status != new.status || old.position != new.position,
         search: old.search != new.search || old.start_main_only != new.start_main_only || old.position != new.position,
         autohide: old.autohide != new.autohide,
@@ -1878,6 +1882,7 @@ fn apply_reloaded(fresh: Option<Settings>, stamp: Option<SystemTime>, cx: &mut A
     host.settings_stamp = stamp;
     let ch = changes(&host.prefs, &new);
     rf_win::dock::layout::set_radius(new.radius as f32);
+    rf_win::dock::layout::set_full_width(new.full_width);
     host.prefs = new.clone();
     let left = host.home().left.clone();
     if ch.size {
@@ -2456,7 +2461,7 @@ mod tests {
     }
 
     fn prefs(reserve: bool, city: &str) -> Prefs {
-        Prefs { reserve, position: rf_win::dock::layout::DockEdge::Bottom, city: city.into(), location: false, size: Default::default(), all_monitors: true, apps_where: crate::settings::DockAppsWhere::All, pins_left: false, side_tall: false, status: Default::default(), search: Default::default(), start_main_only: false, autohide: false, opaque: false, radius: 24 }
+        Prefs { reserve, position: rf_win::dock::layout::DockEdge::Bottom, city: city.into(), location: false, size: Default::default(), all_monitors: true, apps_where: crate::settings::DockAppsWhere::All, pins_left: false, side_tall: false, status: Default::default(), search: Default::default(), start_main_only: false, autohide: false, opaque: false, radius: 24, full_width: false }
     }
 
     #[test]

@@ -81,6 +81,18 @@ pub fn radius() -> f32 {
 pub fn set_radius(r: f32) {
     RADIUS_BITS.store(r.clamp(0.0, 32.0).to_bits(), std::sync::atomic::Ordering::Relaxed);
 }
+
+static FULL_WIDTH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether the dock is drawn as ONE bar across the whole width (Settings > Dock > Full-width bar). Only the glass and the windows
+/// change (see [`placements`]): the islands' rectangles, and so every item's place, stay as they are.
+pub fn full_width() -> bool {
+    FULL_WIDTH.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+pub fn set_full_width(on: bool) {
+    FULL_WIDTH.store(on, std::sync::atomic::Ordering::Relaxed);
+}
 /// An icon at rest, the padding inside the middle island and the gap between two items of it, logical px.
 pub const ICON_REST: f32 = 44.0;
 pub const DOCK_PADDING: f32 = 12.0;
@@ -203,6 +215,9 @@ pub struct Placement {
     pub window: Rect,
     /// The glass at rest: exactly the rectangle `islands` gave.
     pub glass: Rect,
+    /// The glass as it is DRAWN and takes the pointer: the same as `glass`, except in the full-width bar, where the side islands'
+    /// glass reaches the screen's edge and the middle island (so that the three make one bar). The items stay where `glass` puts them.
+    pub visual: Rect,
 }
 
 impl Placement {
@@ -213,8 +228,8 @@ impl Placement {
 
     /// The glass in the window's own coordinates: x, y, w, h.
     pub fn glass_in_window(&self) -> [f32; 4] {
-        let [l, t, ..] = self.margins();
-        [l as f32, t as f32, self.glass.width() as f32, self.glass.height() as f32]
+        let (l, t) = (self.visual.left - self.window.left, self.visual.top - self.window.top);
+        [l as f32, t as f32, self.visual.width() as f32, self.visual.height() as f32]
     }
 }
 
@@ -244,8 +259,18 @@ fn inflate_within(glass: Rect, left: i32, right: i32, top: i32, bottom: i32, mon
 pub fn placements(islands: &Islands, monitor: Rect, scale: f32, shadow: bool) -> Placements {
     let edge = px(if shadow { SHADOW_MARGIN } else { EDGE_MARGIN }, scale);
     let (head, reserve) = (px(window_headroom(shadow), scale), px(MIDDLE_RESERVE, scale));
-    let make = |glass: Rect, side: i32, top: i32| Placement { window: inflate_within(glass, side, side, top, edge, monitor), glass };
-    Placements { left: make(islands.left, edge, edge), middle: make(islands.middle, edge + reserve, head), right: make(islands.right, edge, edge) }
+    let make = |glass: Rect, visual: Rect, side: i32, top: i32| Placement { window: inflate_within(visual, side, side, top, edge, monitor), glass, visual };
+    let (mut left_visual, mut right_visual) = (islands.left, islands.right);
+    if full_width() {
+        // one bar: the left island's glass from the screen's edge to the middle island, the right one's from the middle island to the other edge
+        left_visual = Rect { left: monitor.left, right: islands.middle.left.max(islands.left.right), ..islands.left };
+        right_visual = Rect { left: islands.middle.right.min(islands.right.left), right: monitor.right, ..islands.right };
+    }
+    Placements {
+        left: make(islands.left, left_visual, edge, edge),
+        middle: make(islands.middle, islands.middle, edge + reserve, head),
+        right: make(islands.right, right_visual, edge, edge),
+    }
 }
 
 /// On the right edge, transparent headroom extends inward while the widening room runs vertically.
@@ -259,6 +284,7 @@ pub fn placements_on_edge(islands: &Islands, monitor: Rect, scale: f32, shadow: 
     let physical = |p: Placement| Placement {
         window: edge_axes(p.window, edge),
         glass: edge_axes(p.glass, edge),
+        visual: edge_axes(p.visual, edge),
     };
     Placements { left: physical(p.left), middle: physical(p.middle), right: physical(p.right) }
 }
