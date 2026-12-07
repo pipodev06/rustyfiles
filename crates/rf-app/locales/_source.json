@@ -16595,5 +16595,17 @@
   "key": "Hazırlanıyor…",
   "tr": "Hazırlanıyor…",
   "en": "Preparing…"
+ },
+ {
+  "id": "89041ae8",
+  "key": "Bildirimleri sessize al",
+  "tr": "Bildirimleri sessize al",
+  "en": "Mute notifications"
+ },
+ {
+  "id": "1eb4d9fa",
+  "key": "Bildirimleri aç",
+  "tr": "Bildirimleri aç",
+  "en": "Unmute notifications"
  }
 ]

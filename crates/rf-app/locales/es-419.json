@@ -2740,5 +2740,7 @@
  "2ed81140": "Vaciar la Papelera de reciclaje",
  "fb33cf15": "Aparece al mantener Mayús mientras haces clic derecho, o con \"Mostrar siempre todos los comandos en el menú contextual\" activado",
  "b561918a": "Las unidades de red (recursos compartidos SMB) se indexan cuando se eligen aquí: se vigilan los cambios y el índice se vuelve a recorrer de vez en cuando. Las carpetas en la nube (OneDrive y similares) también se eligen aquí. Si no se elige ninguna unidad, las unidades locales se indexan automáticamente.",
- "c935867b": "Preparando…"
+ "c935867b": "Preparando…",
+ "89041ae8": "Silenciar notificaciones",
+ "1eb4d9fa": "Activar notificaciones"
 }

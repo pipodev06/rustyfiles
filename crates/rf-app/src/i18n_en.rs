@@ -1688,6 +1688,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Sonraki", "Next"),
     ("Sesi aç", "Unmute"),
     ("Sessize al", "Mute"),
+    ("Bildirimleri sessize al", "Mute notifications"),
+    ("Bildirimleri aç", "Unmute notifications"),
     ("Çıkış aygıtları", "Output devices"),
     ("Çıkışı değiştir: Ses ayarları", "Change output: Sound settings"),
     ("Ses ayarları", "Sound settings"),
