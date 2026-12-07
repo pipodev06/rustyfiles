@@ -1688,6 +1688,8 @@ pub const EN: &[(&str, &str)] = &[
     ("Sonraki", "Next"),
     ("Sesi aç", "Unmute"),
     ("Sessize al", "Mute"),
+    ("Windows görev çubuğu tamamen gizli kalsın", "Keep the Windows taskbar fully hidden"),
+    ("İmleç ekranın kenarına gelince Windows görev çubuğu çıkmaz. Kapalıyken Windows'un otomatik gizlemesi açılır ve görev çubuğu kenarda belirebilir.", "The Windows taskbar does not come up when the pointer reaches the screen's edge. When off, Windows' auto-hide is turned on and the taskbar can appear at the edge."),
     ("Tam genişlikte çubuk", "Full-width bar"),
     ("Dock'un adaları tek bir çubuk olarak birleşir. Simgeler ve seçenekler yerinde kalır; çubuğun uçları köşe yuvarlaklığı ayarını izler ve yan adalar orta ada kadar yüksektir.", "The dock's islands join into one bar. Icons and options stay where they are; the ends of the bar follow the corner roundness setting, and the side islands are as tall as the middle one."),
     ("Çıkış aygıtları", "Output devices"),
