@@ -500,6 +500,8 @@ impl RightIsland {
                     _ => super::status_card::name(s).to_string(),
                 },
             ),
+            // (in Spanish the date is the calendar panel's own, with the day and the month capitalised; Windows writes them in lower case)
+            OwnTip::Clock if super::cal_view::lang() == rf_win::dock::calendar::Lang::Es => (clock_ix, rf_win::dock::calendar::long_date(rf_win::dock::calendar::today(), rf_win::dock::calendar::Lang::Es)),
             OwnTip::Clock => (clock_ix, rf_win::dock::clock::long_date().unwrap_or_else(|| self.lines.date.clone())),
             OwnTip::Bell => (clock_ix + 1, crate::t!("Bildirimler").to_string()),
             OwnTip::ShowDesktop => (clock_ix + 2, crate::t!("Masaüstünü göster").to_string()),
