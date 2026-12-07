@@ -888,10 +888,16 @@ pub fn request_layout(cx: &mut App) {
         }
     }
     on_message_loop(cx, move || {
-        for j in jobs {
+        for j in &jobs {
             island::place(j.hwnd, j.window);
             if let Some(parts) = &j.parts {
                 hit::set_region(j.hwnd, parts);
+            }
+        }
+        // (every `place` puts its window on top: the middle ones go over their neighbours again, see `set_middle_frame`)
+        if layout::full_width() {
+            for j in jobs.iter().filter(|j| j.parts.is_none()) {
+                island::raise(j.hwnd);
             }
         }
     });
@@ -932,6 +938,10 @@ pub fn set_middle_frame(mon: MonId, glass: &Rc<RefCell<IslandGlass>>, shape: [f3
             hit::set_region(hwnd, &parts);
         }
         glass.borrow_mut().set_shape(shape);
+        // the full-width bar: the side islands' glass reaches the middle island, whose glass and icons grow over it, so it is on top
+        if layout::full_width() {
+            island::raise(hwnd);
+        }
     });
 }
 

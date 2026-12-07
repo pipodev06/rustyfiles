@@ -119,6 +119,8 @@ impl IslandGlass {
     /// tint (`poll_tone`, `sync`) and the shape (`set_shape`) change the SAME options value: every change of one is sent with the
     /// current value of the other, so neither can undo the other.
     fn engine_options(&self) -> GlassOptions {
+        // the full-width bar is three pieces of glass side by side: without edges they read as one
+        rf_win::glass::set_flat_edge(self.hwnd, rf_win::dock::layout::full_width());
         options(self.sent_dark, self.scale, if self.hidden || self.plain { NO_SHAPE } else { self.shape })
     }
 
@@ -219,6 +221,7 @@ impl IslandGlass {
             return;
         }
         let dark = self.tone.glass_dark();
+        rf_win::glass::set_flat_edge(self.hwnd, rf_win::dock::layout::full_width());
         if rf_win::glass::attach_with(self.hwnd, options(dark, self.scale, if self.hidden { NO_SHAPE } else { self.shape })) {
             self.sent_dark = dark;
             self.sent_radius = rf_win::dock::layout::radius();

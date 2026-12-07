@@ -376,6 +376,24 @@ pub fn set_rim_cap(hwnd: isize, cap: Option<f32>) {
     }
 }
 
+/// Windows whose glass has no edge at all: no bent band, no light line and no dark line along it, so that pieces standing side by
+/// side read as ONE sheet (the dock's full-width bar). Everything else of the look stays.
+static FLAT_EDGES: Mutex<std::collections::BTreeSet<isize>> = Mutex::new(std::collections::BTreeSet::new());
+
+/// Takes the edge off this window's glass (`true`) or gives it back. Like [`set_rim_cap`], call it before the next draw.
+pub fn set_flat_edge(hwnd: isize, flat: bool) {
+    let mut m = FLAT_EDGES.lock().unwrap_or_else(|p| p.into_inner());
+    if flat && hwnd != 0 {
+        m.insert(hwnd);
+    } else {
+        m.remove(&hwnd);
+    }
+}
+
+pub(crate) fn flat_edge(hwnd: isize) -> bool {
+    FLAT_EDGES.lock().unwrap_or_else(|p| p.into_inner()).contains(&hwnd)
+}
+
 /// Engine side: the cap this window asked for.
 pub(crate) fn rim_cap(hwnd: isize) -> Option<f32> {
     RIM_CAPS.lock().unwrap_or_else(|p| p.into_inner()).get(&hwnd).copied()

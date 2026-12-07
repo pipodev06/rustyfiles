@@ -156,6 +156,11 @@ impl Look {
         }
     }
 
+    /// This look without an edge when `flat`: no bending, no rim light, no inner dark line, the frost whole up to the border.
+    pub(super) fn flat_if(self, flat: bool) -> Look {
+        if flat { Look { depth: 0.0, rim: 0.0, shade: 0.0, rim_frost: 1.0, ..self } } else { self }
+    }
+
     /// The one look the app ships. No outer shadow (DWM draws the window's own), no zoom, no colour fringe. `p` is what the user set; with
     /// the defaults every number below is the shipped one.
     ///
