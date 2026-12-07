@@ -2506,7 +2506,6 @@
  "3e10ae30": "Unidades extraíbles",
  "f6c1940c": "Unidades de red",
  "e3f873e0": "Unidades para indexar",
- "e0782fe3": "Las unidades de red (recursos compartidos SMB) se indexan cuando se eligen aquí: se vigilan los cambios y el índice se vuelve a recorrer de vez en cuando. Si no se elige ninguna unidad, las unidades locales se indexan automáticamente.",
  "c37c3a51": "Buscar en todas partes",
  "3aae437a": "Los íconos de la bandeja de la isla derecha conservan su tamaño habitual y se colocan en dos filas: caben el doble en el mismo ancho. Solo se aplica a los íconos de programas que se muestran en la isla, no a los del panel ^ ni a los indicadores propios de Windows (red, sonido, seguridad).",
  "2e8c7ea1": "Los íconos de la bandeja de la isla derecha quedan más juntos; caben más íconos en el mismo espacio. Solo se aplica a los íconos de programas que se muestran en la isla, no a los del panel ^ ni a los indicadores propios de Windows (red, sonido, seguridad).",
@@ -2739,5 +2738,7 @@
  "ccae2600": "El tamaño de cada elemento debajo; el de una carpeta cuando se conoce",
  "b40390eb": "Restaurar el último elemento eliminado",
  "2ed81140": "Vaciar la Papelera de reciclaje",
- "fb33cf15": "Aparece al mantener Mayús mientras haces clic derecho, o con \"Mostrar siempre todos los comandos en el menú contextual\" activado"
+ "fb33cf15": "Aparece al mantener Mayús mientras haces clic derecho, o con \"Mostrar siempre todos los comandos en el menú contextual\" activado",
+ "b561918a": "Las unidades de red (recursos compartidos SMB) se indexan cuando se eligen aquí: se vigilan los cambios y el índice se vuelve a recorrer de vez en cuando. Las carpetas en la nube (OneDrive y similares) también se eligen aquí. Si no se elige ninguna unidad, las unidades locales se indexan automáticamente.",
+ "c935867b": "Preparando…"
 }
