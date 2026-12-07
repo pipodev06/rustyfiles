@@ -2742,5 +2742,5 @@
  "b561918a": "Las unidades de red (recursos compartidos SMB) se indexan cuando se eligen aquí: se vigilan los cambios y el índice se vuelve a recorrer de vez en cuando. Las carpetas en la nube (OneDrive y similares) también se eligen aquí. Si no se elige ninguna unidad, las unidades locales se indexan automáticamente.",
  "c935867b": "Preparando…",
  "f37a97fa": "Barra de ancho completo",
- "4f288372": "El dock se dibuja como una sola barra que ocupa todo el ancho de la pantalla. Los iconos y las opciones se quedan donde están; las esquinas son rectas y las islas laterales tienen la misma altura que la central."
+ "28364ae9": "Las islas del dock se unen en una sola barra. Los iconos y las opciones se quedan donde están; los extremos de la barra siguen el ajuste de redondeo de las esquinas y las islas laterales tienen la misma altura que la central."
 }

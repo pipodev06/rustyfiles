@@ -2204,7 +2204,7 @@ impl Settings {
     }
 
     pub(crate) fn apply_side_effects(&self) {
-        rf_win::dock::layout::set_radius(if self.dock_full_width { 0.0 } else { self.dock_corner_radius as f32 });
+        rf_win::dock::layout::set_radius(self.dock_corner_radius as f32);
         rf_win::dock::layout::set_full_width(self.dock_full_width);
         rf_win::dock::preview::set_size(self.dock_preview_size.max(1) as f32 / 100.0);
         sync_name_index(self.name_index, &self.index_excluded, self.index_hard_drives, &self.index_drives, &self.index_clouds);

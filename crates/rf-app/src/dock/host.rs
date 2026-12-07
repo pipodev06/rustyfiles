@@ -132,7 +132,7 @@ impl Prefs {
             start_main_only: s.dock_start_main_only,
             autohide: s.dock_autohide,
             opaque: s.dock_opaque || s.dock_performance,
-            radius: if s.dock_full_width { 0 } else { s.dock_corner_radius },
+            radius: s.dock_corner_radius,
             full_width: s.dock_full_width,
         }
     }
@@ -702,7 +702,8 @@ pub fn island_box(pal: Palette, fallback: bool, size: f32) -> Div {
         .size_full()
         .text_size(px(13. * size))
         .text_color(pal.text().hsla())
-        .when(fallback, |d| d.bg(pal.fallback_fill().hsla()).rounded(px(radius() * size)))
+        // (in the one bar the side islands' fill is wider than this box: `Frame` paints it)
+        .when(fallback && !layout::full_width(), |d| d.bg(pal.fallback_fill().hsla()).rounded(px(radius() * size)))
 }
 
 /// What a view needs of its island's glass for one frame: the palette now, and a request for another frame while the foreground is
@@ -729,12 +730,18 @@ struct Frame<V: Render + 'static> {
     kind: Kind,
     /// Inset the view by the margins (the left and the right island); the middle island lays itself out in the whole window.
     inset: bool,
+    glass: Rc<RefCell<IslandGlass>>,
 }
 
 impl<V: Render + 'static> Render for Frame<V> {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let [l, t, r, b] = if self.inset { insets_on(self.mon, self.kind, cx).margins } else { [0.0; 4] };
-        div().size_full().pl(px(l)).pt(px(t)).pr(px(r)).pb(px(b)).child(self.inner.clone())
+        // the one bar on a solid fill: a side island paints where its glass would be
+        let fill = (self.inset && layout::full_width()).then(|| frame_palette(&self.glass, window)).filter(|(_, fallback)| *fallback).map(|(pal, _)| {
+            let [x, y, w, h] = self.glass.borrow().shape().map(|v| px(v / window.scale_factor()));
+            div().absolute().left(x).top(y).w(w).h(h).rounded(px(radius() * env_on(self.mon, cx).size)).bg(pal.fallback_fill().hsla())
+        });
+        div().size_full().pl(px(l)).pt(px(t)).pr(px(r)).pb(px(b)).children(fill).child(self.inner.clone())
     }
 }
 
@@ -1391,12 +1398,13 @@ fn make_islands(dock: &mut Dock, geo: &Geo, scale: f32, lines: &rf_win::dock::cl
     let content = dock.content;
     let display = cx.primary_display().map(|d| d.id());
     let (left_glass, middle_glass, right_glass) = (Rc::new(RefCell::new(IslandGlass::new())), Rc::new(RefCell::new(IslandGlass::new())), Rc::new(RefCell::new(IslandGlass::new())));
+    middle_glass.borrow_mut().middle = true;
     let (city, lg) = (city.to_string(), left_glass.clone());
-    let left = open_island(geo.placements.left.window, scale, display, mon, Kind::Left, true, move |_, cx| LeftIsland::new(lg, mon, &city, locate, content, cx), cx);
+    let left = open_island(geo.placements.left.window, scale, display, mon, Kind::Left, true, left_glass.clone(), move |_, cx| LeftIsland::new(lg, mon, &city, locate, content, cx), cx);
     let mg = middle_glass.clone();
-    let middle = open_island(geo.placements.middle.window, scale, display, mon, Kind::Middle, false, move |_, cx| MiddleIsland::new(mg, mon, cx), cx);
+    let middle = open_island(geo.placements.middle.window, scale, display, mon, Kind::Middle, false, middle_glass.clone(), move |_, cx| MiddleIsland::new(mg, mon, cx), cx);
     let (rg, right_lines) = (right_glass.clone(), lines.clone());
-    let right = open_island(geo.placements.right.window, scale, display, mon, Kind::Right, true, move |_, cx| RightIsland::new(rg, mon, right_lines, content, cx), cx);
+    let right = open_island(geo.placements.right.window, scale, display, mon, Kind::Right, true, right_glass.clone(), move |_, cx| RightIsland::new(rg, mon, right_lines, content, cx), cx);
     if let Some((handle, hwnd, entity)) = left {
         dock.placed.push(Placed { kind: Kind::Left, handle, hwnd, glass: left_glass });
         dock.left = Some(entity);
@@ -2087,6 +2095,7 @@ fn open_island<V: Render + 'static>(
     mon: MonId,
     kind: Kind,
     framed: bool,
+    glass: Rc<RefCell<IslandGlass>>,
     build: impl FnOnce(&mut Window, &mut Context<V>) -> V + 'static,
     cx: &mut App,
 ) -> Option<(AnyWindowHandle, isize, Entity<V>)> {
@@ -2110,7 +2119,7 @@ fn open_island<V: Render + 'static>(
     let handle = match cx.open_window(opts, move |window, cx| {
         let view = cx.new(|cx| build(window, cx));
         *slot.borrow_mut() = Some(view.clone());
-        cx.new(|_| Frame { inner: view, mon, kind, inset: framed })
+        cx.new(|_| Frame { inner: view, mon, kind, inset: framed, glass })
     }) {
         Ok(h) => h,
         Err(e) => {

@@ -232,7 +232,7 @@ pub(crate) fn entries() -> Vec<Entry> {
             dock,
             L::Square,
             t!("Tam genişlikte çubuk"),
-            Some(t!("Dock, ekranın tüm genişliğini kaplayan tek bir çubuk olarak çizilir. Simgeler ve seçenekler yerinde kalır; kenarlar köşeli olur ve yan adalar orta ada kadar yüksektir.")),
+            Some(t!("Dock'un adaları tek bir çubuk olarak birleşir. Simgeler ve seçenekler yerinde kalır; çubuğun uçları köşe yuvarlaklığı ayarını izler ve yan adalar orta ada kadar yüksektir.")),
             Control::Switch(|s| s.dock_full_width, |s, v| s.dock_full_width = v),
         ),
         e(

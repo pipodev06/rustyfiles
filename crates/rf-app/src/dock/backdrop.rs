@@ -56,6 +56,10 @@ pub struct IslandGlass {
     sent_dark: bool,
     /// The corner radius (logical px) the engine was last given: Settings › Dock › Corner roundness can change it while it runs.
     sent_radius: f32,
+    /// Whether the engine was last given the look of the one bar (`layout::full_width`).
+    sent_full: bool,
+    /// The middle island's glass: square inside the one bar.
+    pub middle: bool,
     /// Whether the engine has been told about the window (and so must be told to let go of it).
     attached: bool,
     /// The island's glass is put away while a panel's glass, grown out of it, stands in its place (`grow_host.rs`): the engine is given
@@ -80,7 +84,7 @@ fn adaptive() -> bool {
 
 impl IslandGlass {
     pub fn new() -> IslandGlass {
-        IslandGlass { hwnd: 0, machine: Machine::default(), tone: Tone::new(true), scale: 1.0, shape: NO_SHAPE, sent_dark: true, sent_radius: rf_win::dock::layout::DEFAULT_RADIUS, attached: false, hidden: false, plain: super::look::plain() }
+        IslandGlass { hwnd: 0, machine: Machine::default(), tone: Tone::new(true), scale: 1.0, shape: NO_SHAPE, sent_dark: true, sent_radius: rf_win::dock::layout::DEFAULT_RADIUS, sent_full: false, middle: false, attached: false, hidden: false, plain: super::look::plain() }
     }
 
     /// Puts the glass away (`true`) or back: the engine is told at once, and only when something differs. The remembered shape is
@@ -121,7 +125,15 @@ impl IslandGlass {
     fn engine_options(&self) -> GlassOptions {
         // the full-width bar is three pieces of glass side by side: without edges they read as one
         rf_win::glass::set_flat_edge(self.hwnd, rf_win::dock::layout::full_width());
-        options(self.sent_dark, self.scale, if self.hidden || self.plain { NO_SHAPE } else { self.shape })
+        self.squared(options(self.sent_dark, self.scale, if self.hidden || self.plain { NO_SHAPE } else { self.shape }))
+    }
+
+    /// These options with the middle island's corners square inside the one bar.
+    fn squared(&self, mut o: GlassOptions) -> GlassOptions {
+        if self.middle && rf_win::dock::layout::full_width() {
+            o.radius_px = Some(0.0);
+        }
+        o
     }
 
     /// Where the glass is in the window (device px: x, y, w, h). Before the glass runs this is only remembered (it is what the glass
@@ -222,9 +234,10 @@ impl IslandGlass {
         }
         let dark = self.tone.glass_dark();
         rf_win::glass::set_flat_edge(self.hwnd, rf_win::dock::layout::full_width());
-        if rf_win::glass::attach_with(self.hwnd, options(dark, self.scale, if self.hidden { NO_SHAPE } else { self.shape })) {
+        if rf_win::glass::attach_with(self.hwnd, self.squared(options(dark, self.scale, if self.hidden { NO_SHAPE } else { self.shape }))) {
             self.sent_dark = dark;
             self.sent_radius = rf_win::dock::layout::radius();
+            self.sent_full = rf_win::dock::layout::full_width();
             self.attached = true;
         } else {
             let why = match rf_win::glass::state(self.hwnd) {
@@ -248,7 +261,9 @@ impl IslandGlass {
             return;
         }
         let radius_changed = (rf_win::dock::layout::radius() - self.sent_radius).abs() > 0.01;
-        if scale_changed || radius_changed {
+        let full_changed = self.sent_full != rf_win::dock::layout::full_width();
+        if scale_changed || radius_changed || full_changed {
+            self.sent_full = rf_win::dock::layout::full_width();
             // the radius is in device px: it follows the DPI and the setting (this also carries the tint and the shape)
             self.sent_dark = self.tone.glass_dark();
             self.sent_radius = rf_win::dock::layout::radius();

@@ -82,6 +82,11 @@ pub fn set_radius(r: f32) {
     RADIUS_BITS.store(r.clamp(0.0, 32.0).to_bits(), std::sync::atomic::Ordering::Relaxed);
 }
 
+/// The corner radius of the middle island: square inside the one bar, where only the bar's two ends are round.
+pub fn middle_radius() -> f32 {
+    if full_width() { 0.0 } else { radius() }
+}
+
 static FULL_WIDTH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Whether the dock is drawn as ONE bar across the whole width (Settings > Dock > Full-width bar). Only the glass and the windows
@@ -262,9 +267,11 @@ pub fn placements(islands: &Islands, monitor: Rect, scale: f32, shadow: bool) ->
     let make = |glass: Rect, visual: Rect, side: i32, top: i32| Placement { window: inflate_within(visual, side, side, top, edge, monitor), glass, visual };
     let (mut left_visual, mut right_visual) = (islands.left, islands.right);
     if full_width() {
-        // one bar: the left island's glass from the screen's edge to the middle island, the right one's from the middle island to the other edge
-        left_visual = Rect { left: monitor.left, right: islands.middle.left.max(islands.left.right), ..islands.left };
-        right_visual = Rect { left: islands.middle.right.min(islands.right.left), right: monitor.right, ..islands.right };
+        // one rounded bar from the left island's left end to the right island's right end. The side islands' glass goes on under the
+        // middle one by the corner radius, so their inner corners are hidden by it (it is square and above them)
+        let under = px(radius(), scale);
+        left_visual = Rect { right: (islands.middle.left + under).max(islands.left.right), ..islands.left };
+        right_visual = Rect { left: (islands.middle.right - under).min(islands.right.left), ..islands.right };
     }
     Placements {
         left: make(islands.left, left_visual, edge, edge),

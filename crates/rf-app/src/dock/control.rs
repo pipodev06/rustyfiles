@@ -213,7 +213,7 @@ impl Keys {
             apps_where: s.dock_apps_where,
             middle_shape: (s.dock_hide_places, s.dock_running_divider, s.dock_ignored_apps.clone()),
             shell: super::parts::run_flags(s),
-            corner_radius: if s.dock_full_width { 0 } else { s.dock_corner_radius },
+            corner_radius: s.dock_corner_radius,
             preview_size: s.dock_preview_size,
         }
     }
