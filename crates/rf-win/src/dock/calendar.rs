@@ -218,7 +218,8 @@ pub fn long_date(d: Date, lang: Lang) -> String {
     match lang {
         Lang::Tr => format!("{} {} {} {}", d.day, month_name(d.month, lang), d.year, day_name(d.weekday(), lang)),
         Lang::En => format!("{}, {} {}, {}", day_name(d.weekday(), lang), month_name(d.month, lang), d.day, d.year),
-        Lang::Es => format!("{}, {} de {} de {}", day_name(d.weekday(), lang), d.day, month_name(d.month, lang), d.year),
+        // (Spanish writes a month in lower case inside a date; it starts with a capital only where it stands first)
+        Lang::Es => format!("{}, {} de {} de {}", day_name(d.weekday(), lang), d.day, month_name(d.month, lang).to_lowercase(), d.year),
     }
 }
 
@@ -507,7 +508,7 @@ mod tests {
         assert_eq!(long_date(d(2026, 11, 12), Lang::Tr), "12 Kasım 2026 Perşembe");
         assert_eq!(long_date(d(2026, 11, 12), Lang::En), "Thursday, November 12, 2026");
         assert_eq!(long_date(d(2024, 2, 29), Lang::En), "Thursday, February 29, 2024");
-        assert_eq!(long_date(d(2026, 12, 6), Lang::Es), "Domingo, 6 de Diciembre de 2026");
+        assert_eq!(long_date(d(2026, 12, 6), Lang::Es), "Domingo, 6 de diciembre de 2026");
         assert_eq!(month_title(2026, 12, Lang::Es), "Diciembre 2026");
         assert_eq!(day_short(6, Lang::Es), "Do");
     }
