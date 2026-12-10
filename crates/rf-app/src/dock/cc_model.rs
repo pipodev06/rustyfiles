@@ -504,6 +504,8 @@ pub enum Quick {
 pub struct QuickState {
     pub dark: bool,
     pub awake: bool,
+    /// Windows' "Do not disturb" is on (the same switch as the notification panel's bell button).
+    pub focus: bool,
     /// `None`: Windows tells no power mode here, and there is no such button.
     pub power: Option<PowerMode>,
 }
@@ -543,10 +545,9 @@ impl Quick {
     pub fn page(self) -> Option<&'static str> {
         match self {
             Quick::NightLight => Some("ms-settings:nightlight"),
-            Quick::Focus => Some("ms-settings:notifications"),
             Quick::Airplane => Some("ms-settings:network-airplanemode"),
             Quick::Cast => Some("ms-settings-connectabledevices:devicediscovery"),
-            Quick::Dark | Quick::Awake | Quick::Power | Quick::Project => None,
+            Quick::Dark | Quick::Awake | Quick::Power | Quick::Focus | Quick::Project => None,
         }
     }
 
@@ -573,6 +574,7 @@ impl Quick {
             Quick::Dark => s.dark,
             Quick::Awake => s.awake,
             Quick::Power => s.power.is_some_and(|m| m != PowerMode::Balanced),
+            Quick::Focus => s.focus,
             _ => false,
         }
     }
@@ -1414,7 +1416,7 @@ mod tests {
     #[test]
     fn the_quick_buttons_are_the_ones_not_hidden_and_say_what_they_are_at() {
         let none = |_: &str| false;
-        let state = QuickState { dark: true, awake: false, power: Some(PowerMode::Balanced) };
+        let state = QuickState { dark: true, awake: false, focus: false, power: Some(PowerMode::Balanced) };
         assert_eq!(quick_buttons(&none, &state), Quick::ALL);
         // no power mode told by Windows: no such button
         let no_power = QuickState { power: None, ..state };
@@ -1426,8 +1428,10 @@ mod tests {
         assert!(quick_buttons(&|k| k == "quick", &state).is_empty());
         // lit, symbol and words
         assert!(Quick::Dark.lit(&state) && !Quick::Awake.lit(&state) && !Quick::Power.lit(&state) && !Quick::Cast.lit(&state));
-        let fast = QuickState { power: Some(PowerMode::Performance), awake: true, dark: false };
+        let fast = QuickState { power: Some(PowerMode::Performance), awake: true, focus: true, dark: false };
         assert!(Quick::Power.lit(&fast) && Quick::Awake.lit(&fast) && !Quick::Dark.lit(&fast));
+        // ("Do not disturb" lights with the switch of Windows, as the bell of the notification panel does)
+        assert!(Quick::Focus.lit(&fast) && !Quick::Focus.lit(&state));
         assert_eq!([Quick::Power.icon(&state), Quick::Power.icon(&fast), Quick::Power.icon(&QuickState { power: Some(PowerMode::Efficiency), ..state })], [L::Gauge, L::Zap, L::Leaf]);
         assert_eq!(Quick::Power.tip(&state, TR), "Güç modu: dengeli");
         assert_eq!(Quick::Power.tip(&fast, EN), "Power mode: best performance");
@@ -1439,7 +1443,7 @@ mod tests {
             assert!(q.key().starts_with("quick.") && keys.insert(q.key()), "{q:?}");
             assert_eq!(q.tip(&no_power, TR).is_empty(), false);
         }
-        assert_eq!(Quick::ALL.iter().filter(|q| q.page().is_some()).count(), 4);
+        assert_eq!(Quick::ALL.iter().filter(|q| q.page().is_some()).count(), 3);
         assert_eq!(Quick::NightLight.page(), Some("ms-settings:nightlight"));
         // the parts that can be hidden have names in both languages too
         for part in PARTS {

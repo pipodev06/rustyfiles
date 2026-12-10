@@ -142,7 +142,7 @@ enum Ev {
     /// The programs that play now, with their levels (read while the list of outputs is out).
     Mixer(Vec<rf_win::appvolume::MixerApp>),
     /// What was read off the interface's thread: who uses the microphone and the camera, Windows' dark mode, the power mode.
-    Seen(InUse, bool, Option<PowerMode>),
+    Seen(InUse, bool, Option<PowerMode>, bool),
     Wifi(WifiSnapshot),
     Bluetooth(BluetoothSnapshot),
     Battery(BatterySnapshot),
@@ -193,6 +193,8 @@ pub struct CcView {
     in_use: InUse,
     /// Windows' dark mode and power mode as last read (a press on their buttons changes them here at once).
     dark: bool,
+    /// Windows' "Do not disturb" as last read or pressed (the notification panel's bell button changes the same switch).
+    no_molestar: bool,
     power: Option<PowerMode>,
     wifi: Option<WifiSnapshot>,
     bluetooth: Option<BluetoothSnapshot>,
@@ -309,6 +311,7 @@ impl CcView {
             mic: None,
             in_use: InUse::default(),
             dark: false,
+            no_molestar: false,
             power: None,
             wifi: None,
             bluetooth: None,
@@ -443,7 +446,7 @@ impl CcView {
     }
 
     fn quick_state(&self) -> QuickState {
-        QuickState { dark: self.dark, awake: toggles::is_awake(), power: self.power }
+        QuickState { dark: self.dark, awake: toggles::is_awake(), focus: self.no_molestar, power: self.power }
     }
 
     /// The quick buttons the row shows now (`cc_model::quick_buttons`).
@@ -877,8 +880,8 @@ impl CcView {
         // of them again every few seconds while the panel is open
         let seen = cx.spawn(async move |this, cx| {
             loop {
-                let read = cx.background_executor().spawn(async { (inuse::read(), toggles::is_dark(), toggles::power_mode()) }).await;
-                if this.update(cx, |me, cx| me.apply(Ev::Seen(read.0, read.1, read.2), cx)).is_err() {
+                let read = cx.background_executor().spawn(async { (inuse::read(), toggles::is_dark(), toggles::power_mode(), !rf_win::toasts::mute::banners_enabled()) }).await;
+                if this.update(cx, |me, cx| me.apply(Ev::Seen(read.0, read.1, read.2, read.3), cx)).is_err() {
                     break;
                 }
                 cx.background_executor().timer(IN_USE_POLL).await;
@@ -943,8 +946,9 @@ impl CcView {
                     self.mixer = mixer;
                 }
             }
-            Ev::Seen(using, dark, power) => {
+            Ev::Seen(using, dark, power, no_molestar) => {
                 self.in_use = using;
+                self.no_molestar = no_molestar;
                 self.dark = dark;
                 self.power = power;
             }
@@ -1028,7 +1032,20 @@ impl CcView {
                 cx.defer(|cx| super::panel::close(CloseCause::Chosen, cx));
                 return;
             }
-            Quick::NightLight | Quick::Focus | Quick::Airplane | Quick::Cast => {
+            // (Windows' own "Do not disturb": the same switch as the bell of the notification panel; shown at once, written off this
+            // thread, and the next reading of the panel is the truth again)
+            Quick::Focus => {
+                self.no_molestar = !self.no_molestar;
+                let banners_on = !self.no_molestar;
+                cx.background_executor()
+                    .spawn(async move {
+                        if !rf_win::toasts::mute::set_banners_enabled(banners_on) {
+                            log::warn!("control centre: the \"do not disturb\" value could not be changed");
+                        }
+                    })
+                    .detach();
+            }
+            Quick::NightLight | Quick::Airplane | Quick::Cast => {
                 if let Some(page) = q.page() {
                     self.open_settings(page, cx);
                 }
